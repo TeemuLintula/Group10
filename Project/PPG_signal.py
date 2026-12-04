@@ -4,7 +4,7 @@ import micropython
 micropython.alloc_emergency_exception_buf(200)
 
 
-def run(value, previous_value, maxval, minval, HR):
+def run(value, previous_value, maxval, minval, HR, HRV):
     i2c = hardware.i2c
     oled = hardware.oled
     
@@ -18,7 +18,11 @@ def run(value, previous_value, maxval, minval, HR):
     oled.fill_rect(127, 0, 1, 64, 0)
     oled.line(x, previous, x, current, 1)
     oled.fill_rect(0, 55, 128, 9, 0)
-    oled.text(f"HR: {HR}", 0, 56, 1)
+    if HRV == False:
+        oled.text(f"HR: {HR}", 0, 56, 1)
+    else:
+        oled.text(f"Measuring: {HR}", 0, 56, 1)
+
     
     oled.show()
 

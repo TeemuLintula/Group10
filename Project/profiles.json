@@ -1,1 +1,1 @@
-{"recent": "karl", "profiles": {"admin": {"age": 30, "mean_ppi": 250, "mean_hr": 60, "rmssd": 2, "sdnn": -1}, "hello": {"age": 19, "gender": null}, "Admin": {"age": 30, "mean_ppi": 250, "mean_hr": 60, "rmssd": 2, "sdnn": -1}, "bye": {"age": 19, "mean_ppi": null, "mean_hr": null, "rmssd": null, "sdnn": null}, "goon": {"age": 1, "gender": null}, "teemu": {"age": 20, "gender": "Male"}, "Testiuuseri": {"age": 99, "gender": "Female"}, "boyboy": {"age": 23, "gender": "male"}, "karl": {"age": 19, "gender": "male"}}}
+{"recent": "User1", "profiles": ["User1", "Teemu"]}
