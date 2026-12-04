@@ -1,73 +1,56 @@
 import json
-from hardware import oled
 import network
-from time import sleep, localtime
+from time import sleep
 from umqtt.simple import MQTTClient
-from hrv_analysis import Analysis
 from config import SSID, PASSWORD, BROKER_IP, BROKER_PORT
  
  
 # ---------- Shared state ----------
 # Updated by the MQTT callback and read by kubios_main().
 class MQTT:
-    def __init__(self):
-        self._KUBIOS_RESPONSE_TOPIC = b"kubios/response"
-        self._KUBIOS_REQUEST_TOPIC = b"kubios/request"
-        self._ADD_DEVICE_TOPIC = b"database/devices/add"
-        self._ADD_PATIENT_TOPIC = b"database/patients/add"
-        self._LIST_PATIENT_TOPIC = b"database/patients/list"
-        self._ADD_PATIENT_RECORD_TOPIC = b"database/records/add"
-        self._DATABASE_RESPONSE_TOPIC = b"database/response"
+    def __init__(self, oled):
+        self._kubios_response_topic = b"kubios/response"
+        self._kubios_request_topic = b"kubios/request"
+        self._add_device_topic = b"database/devices/add"
+        self._add_patient_topic = b"database/patients/add"
+        self._list_patient_topic = b"database/patients/list"
+        self._add_patient_record_topic = b"database/records/add"
+        self._database_response_topic = b"database/response"
+        self._oled = oled
         self._state = {
             "message": None,
             "received": False,
         }
  
-    # ---------- Centering helper ----------
-    def _draw_centered(self, lines, display=None):
-        # Draw one or more lines centered horizontally and vertically on the 128x64 OLED.
-        # Each character is 8 px wide and 8 px tall; lines are spaced 10 px apart.
-        disp = display if display else oled
-        width, height = 128, 64
-        line_height = 10
-        total_height = len(lines) * line_height - 2
-        y = (height - total_height) // 2
- 
-        disp.fill(0)
-        for line in lines:
-            x = max((width - len(line) * 8) // 2, 0)
-            disp.text(line, x, y, 1)
-            y += line_height
-        disp.show()
     def _checking_patient_screen(self):
-        self._draw_centered(["CHECKING", "USER"])
+        self._oled._draw_centered(["CHECKING", "USER"])
  
     def _added_to_database_screen(self):
-        self._draw_centered(["ADDED", "RECORD"])
+        self._oled._draw_centered(["ADDED", "RECORD"])
  
     def _adding_patient_record_screen(self):
-        self._draw_centered(["ADDING", "RECORD"])
+        self._oled._draw_centered(["ADDING", "RECORD"])
         
     def _register_device_screen(self):
-        self._draw_centered(["REGISTERING", "DEVICE"])
+        self._oled._draw_centered(["REGISTERING", "DEVICE"])
  
     def _adding_patient_screen(self):
-        self._draw_centered(["ADDING", "PATIENT"])
+        self._oled._draw_centered(["ADDING", "PATIENT"])
  
     def _connecting_to_mqtt_screen(self):
-        self._draw_centered(["CONNECTING", "TO MQTT"])
+        self._oled._draw_centered(["CONNECTING", "TO MQTT"])
  
     def _mqtt_error_screen(self, lines):
-        self._draw_centered([lines, "PLEASE TRY AGAIN"])
+        self._oled._draw_centered([lines, "PLEASE TRY AGAIN"])
  
     def _sending_data_screen(self):
-        self._draw_centered(["SENDING DATA"])
+        self._oled._draw_centered(["SENDING DATA"])
  
     def _sending_record_screen(self):
-        self._draw_centered(["SENDING RECORD"])
+        self._oled._draw_centered(["SENDING RECORD"])
  
     def _sending_data_error_screen(self, lines):
-        self._draw_centered([lines, "PLEASE TRY AGAIN"])
+        self._oled._draw_centered([lines, "PLEASE TRY AGAIN"])
  
     def _get_mac(self):
         # Return this Pico W's MAC address as an uppercase hex string.
@@ -76,36 +59,33 @@ class MQTT:
         return wlan.config("mac").hex().upper()
  
     def _waiting_result_screen(self):
-        self._draw_centered(["AWAITING RESULTS"])
+        self._oled._draw_centered(["AWAITING RESULTS"])
  
     def _waiting_result_error_screen(self, lines):
-        self._draw_centered([lines, "PLEASE TRY AGAIN"])
+        self._oled._draw_centered([lines, "PLEASE TRY AGAIN"])
  
-    def _show_text(self, oled, lines):
-        self._draw_centered([lines], display=oled)
+    def _show_text(self, lines):
+        self._oled._draw_centered([lines])
  
-    def _connect_wlan(self, oled):
+    def _connect_wlan(self, timeout_s=10):
         # Connect to Wi-Fi in station mode and block until connected.
         wlan = network.WLAN(network.STA_IF)
         wlan.active(True)
         wlan.connect(SSID, PASSWORD)
- 
-        while not wlan.isconnected():
-            self._draw_centered(["WIFI", "CONNECTING"], display=oled)
+        #For 10 seconds
+        for second in range(timeout_s):
+            self._oled._draw_centered(["WIFI", "CONNECTING"])
             sleep(1)
- 
-        self._draw_centered(["WIFI", "CONNECTED"], display=oled)
-        sleep(2)
-        oled.fill(0)
-        oled.show()
- 
-        return wlan
-    def _add_to_database_success_screen(self):
-        oled.fill(0)
-        oled.text("Added record", 16, 24, 1)
-        oled.show()
- 
- 
+            if wlan.isconnected(): #If the wifi is connected, then show user and return wlan
+                self._oled._draw_centered(["WIFI", "CONNECTED"])
+                sleep(2)
+                self._oled._fill(0)
+                self._oled._show()
+                return wlan
+        else: #If it is not connected then tell user then return None
+            self._oled._draw_centered(["WIFI", "FAILED"])
+            return None
+
     def _on_message(self,topic, msg):
         #Callback invoked by check_msg() when a subscribed message arrives.
         self._state["message"] = msg
@@ -113,7 +93,7 @@ class MQTT:
  
  
     def _connect_mqtt(self, client_id):
-        """Create and connect an MQTT client to the broker."""
+        #Create and connect an MQTT client to the broker.
         client = MQTTClient(client_id=client_id, server=BROKER_IP, port=BROKER_PORT)
         client.set_callback(self._on_message)
         client.connect(clean_session=True)
@@ -136,38 +116,37 @@ class MQTT:
             client = self._connect_mqtt(mac_address)
         except Exception as e:
             self._mqtt_error_screen(lines=e)
-            print("error mqtt")
             return None
  
         try:
             #Alert the user that we are sending the data
             self._sending_data_screen()
             # Subscribe before publishing so the response isn't missed.
-            client.subscribe(self._KUBIOS_RESPONSE_TOPIC)
-            print("Subscribed to", self._KUBIOS_RESPONSE_TOPIC)
-            try:
+            client.subscribe(self._kubios_response_topic)
+            try: #Try to publish to the topic
                 client.publish(request_topic, json.dumps(payload))
-                print("Sent Kubios request to", request_topic)
             except Exception as e:
                 self._sending_data_error_screen(lines=e)
                 return None
  
             self._waiting_result_screen()
-            for _ in range(timeout_s):
+            for second in range(timeout_s): #For second in timeout range
                 try:
                     client.check_msg()
-                except Exception as e:
+                except Exception as e: #Fails then return None
                     self._waiting_result_error_screen(lines=e)
+                    return None
                 if self._state["received"]:
                     return self._state["message"]
                 sleep(1)
- 
-            print("No response within {} seconds".format(timeout_s))
             return None
         except:
             pass
         finally:
-            client.disconnect()
+            try: #try to disconnect, if already disconnected then silently fail
+                client.disconnect()
+            except:
+                pass
     def _register_device(self, timeout_s=5):
         #Set state to did not recieved
         self._state["message"] = None
@@ -190,25 +169,29 @@ class MQTT:
             #Alert the user that we are registering the device
             self._register_device_screen()
             # Subscribe before publishing so the response isn't missed.
-            client.subscribe(self._DATABASE_RESPONSE_TOPIC)
+            client.subscribe(self._database_response_topic)
             try:
-                client.publish(self._ADD_DEVICE_TOPIC, json.dumps(payload))
+                client.publish(self._add_device_topic, json.dumps(payload))
             except Exception as e:
                 self._sending_data_error_screen(lines=e)
                 return None
-            for _ in range(timeout_s):
+            for second in range(timeout_s):
                 try:
                     client.check_msg()
                 except Exception as e:
                     self._waiting_result_error_screen(lines=e)
+                    return None
                 if self._state["received"]:
                     return self._state["message"]
                 sleep(1)
-            self._show_text(oled, "Timeout")
+            return None
         except:
             pass
         finally:
-            client.disconnect()
+            try:
+                client.disconnect()
+            except:
+                pass
  
  
     def _add_patient(self, patient_name, timeout_s=5):
@@ -233,25 +216,29 @@ class MQTT:
             # Alert the user that we are registering the device
             self._adding_patient_screen()
             # Subscribe before publishing so the response isn't missed.
-            client.subscribe(self._DATABASE_RESPONSE_TOPIC)
+            client.subscribe(self._database_response_topic)
             try:
-                client.publish(self._ADD_PATIENT_TOPIC, json.dumps(payload))
+                client.publish(self._add_patient_topic, json.dumps(payload))
             except Exception as e:
                 self._sending_data_error_screen(lines=e)
                 return None
-            for _ in range(timeout_s):
+            for second in range(timeout_s):
                 try:
                     client.check_msg()
                 except Exception as e:
                     self._waiting_result_error_screen(lines=e)
+                    return None
                 if self._state["received"]:
                     return self._state["message"]
                 sleep(1)
-            self._show_text(oled, "Timeout")
+            return None
         except:
             pass
         finally:
-            client.disconnect()
+            try:
+                client.disconnect()
+            except:
+                pass
     def _add_patient_record(self, time_stamp, mean_hr, mean_ppi, rmssd, sdnn, sns, pns, patient_id, timeout_s=5):
         self._state["message"] = None
         self._state["received"] = False
@@ -280,25 +267,29 @@ class MQTT:
             # Alert the user that we are registering the device
             self._adding_patient_record_screen()
             # Subscribe before publishing so the response isn't missed.
-            client.subscribe(self._DATABASE_RESPONSE_TOPIC)
+            client.subscribe(self._database_response_topic)
             try:
-                client.publish(self._ADD_PATIENT_RECORD_TOPIC, json.dumps(payload))
+                client.publish(self._add_patient_record_topic, json.dumps(payload))
             except Exception as e:
                 self._sending_data_error_screen(lines=e)
                 return None
-            for _ in range(timeout_s):
+            for second in range(timeout_s):
                 try:
                     client.check_msg()
                 except Exception as e:
                     self._waiting_result_error_screen(lines=e)
+                    return None
                 if self._state["received"]:
                     return self._state["message"]
                 sleep(1)
-            self._show_text(oled, "Timeout")
+            return None
         except:
             pass
         finally:
-            client.disconnect()
+            try:
+                client.disconnect()
+            except:
+                pass
     def _list_patients(self, timeout_s=5):
         self._state["message"] = None
         self._state["received"] = False
@@ -319,13 +310,13 @@ class MQTT:
             # Alert the user that we are registering the device
             self._checking_patient_screen()
             # Subscribe before publishing so the response isn't missed.
-            client.subscribe(self._DATABASE_RESPONSE_TOPIC)
+            client.subscribe(self._database_response_topic)
             try:
-                client.publish(self._LIST_PATIENT_TOPIC, json.dumps(payload))
+                client.publish(self._list_patient_topic, json.dumps(payload))
             except Exception as e:
                 self._sending_data_error_screen(lines=e)
                 return None
-            for _ in range(timeout_s):
+            for second in range(timeout_s):
                 try:
                     client.check_msg()
                 except Exception as e:
@@ -333,11 +324,13 @@ class MQTT:
                 if self._state["received"]:
                     return self._state["message"]
                 sleep(1)
-            self._show_text(oled, "Timeout")
+            return None
         except:
-            print("this happened")
             pass
         finally:
-            client.disconnect()
+            try:
+                client.disconnect()
+            except:
+                pass
  
  

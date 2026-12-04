@@ -1,4 +1,4 @@
-from hardware import Encoder, Button_handler, oled
+from hardware import Encoder, Button_handler, Oled
 from machine import Pin, I2C
 from led import Led
 import heart_rate_monitor, user_select, history
@@ -13,18 +13,19 @@ from user_manager import Users
 micropython.alloc_emergency_exception_buf(200)
 
 def run():
+    oled = Oled()
     play_gif(oled, path="anim.bin", frame_count=73, frame_ms=100, skip=1)
-    hrv_analysis = Analysis()
+    hrv_analysis = Analysis(oled)
     users = Users()
-    kubios_analysis = KubiosAnalysis()
+    kubios_analysis = KubiosAnalysis(oled)
 
     #Every section in menu is created here and the function it starts is assigned
     Menu = [
-    Menu_Item("Heart rate", heart_rate_monitor, parameters = False),
+    Menu_Item("Heart rate", heart_rate_monitor, parameters = False, oled = oled),
     Menu_Item("HRV analysis", hrv_analysis),
     Menu_Item("Kubios", kubios_analysis),
-    Menu_Item("History", history),
-    Menu_Item("Change user", user_select)
+    Menu_Item("History", history, oled = oled),
+    Menu_Item("Change user", user_select, oled = oled),
     ]
     
     #button setup
@@ -67,7 +68,7 @@ def run():
     current_time = time.ticks_ms()
     last_time = time.ticks_ms()
     
-    print_menu(selected, 0, Menu, f"Hello: {users.current_user}")
+    print_menu(selected, 0, Menu, f"Hello: {users.current_user}", oled)
     
     #Operating the menu using rot encoder and animating the arrow selector
     while True:
@@ -75,7 +76,7 @@ def run():
         if time.ticks_diff(current_time, last_time) >= 500:
             anim_frame = 1 - anim_frame  # frame changes from 0 to 1 or the other way
             last_time = current_time     
-            print_menu(selected, anim_frame, Menu, f"Hello: {users.current_user}") # Päivitetään näyttö animoituna
+            print_menu(selected, anim_frame, Menu, f"Hello: {users.current_user}", oled) # Päivitetään näyttö animoituna
         #Rotating changes the selection every 3 steps
         if rot.fifo.has_data():
             step = rot.fifo.get()
@@ -87,17 +88,17 @@ def run():
             if selected > len(Menu) -1:
                 selected = 0
                 steps = 0
-            print_menu(selected, anim_frame, Menu, f"Hello: {users.current_user}")
+            print_menu(selected, anim_frame, Menu, f"Hello: {users.current_user}", oled)
         #Button pressing logic runs the function assigned to the menu section
         if my_button.fifo.has_data():
             my_button.fifo.get()
-            if Menu[selected].parameters is None:
+            if Menu[selected].parameters is None and Menu[selected]._oled is None:
                 Menu[selected].program.run()
             else:
-                Menu[selected].program.run(Menu[selected].parameters)
+                Menu[selected].program.run(Menu[selected].parameters, Menu[selected]._oled)
             
             #When the function ends it needs to reassign all of this again
-            print_menu(selected, anim_frame, Menu, f"Hello: {users.current_user}")
+            print_menu(selected, anim_frame, Menu, f"Hello: {users.current_user}", oled)
             setup_pins()
 
 run()

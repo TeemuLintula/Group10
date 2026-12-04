@@ -1,4 +1,4 @@
-from hardware import Encoder, Button_handler, oled
+from hardware import Encoder, Button_handler
 from machine import Pin, I2C
 from menu import Menu_Item, print_menu
 import user_manager, history_manager
@@ -20,7 +20,7 @@ def _print_hrv_result(analysis_result, my_button):
                 my_button.fifo.get()
                 break
     
-def run():
+def run(parameter, oled): #Parameter variable from main.py logic, not used
     #Assigning users to check witch user history to look for
     users = user_manager.Users()
     history = history_manager.History()
@@ -70,7 +70,7 @@ def run():
     current_time = time.ticks_ms()
     last_time = time.ticks_ms()
     
-    print_menu(selected, 0, Menu, header)
+    print_menu(selected, 0, Menu, header, oled)
     
     #Operating the menu using rot encoder and animating the arrow selector
     while True:
@@ -78,7 +78,7 @@ def run():
         if time.ticks_diff(current_time, last_time) >= 500:
             anim_frame = 1 - anim_frame  # frame changes from 0 to 1 or the other way
             last_time = current_time     
-            print_menu(selected, anim_frame, Menu, header) # Päivitetään näyttö animoituna
+            print_menu(selected, anim_frame, Menu, header, oled) # Päivitetään näyttö animoituna
         #Rotating changes the selection every 3 physical steps
         if rot.fifo.has_data():
             step = rot.fifo.get()
@@ -90,7 +90,7 @@ def run():
             if selected > len(Menu) -1:
                 selected = 0
                 steps = 0
-            print_menu(selected, anim_frame, Menu, header)
+            print_menu(selected, anim_frame, Menu, header, oled)
         #Button pressing logic
         if my_button.fifo.has_data():
             try:
@@ -105,7 +105,7 @@ def run():
                 
                 #After closing the results screen buttons need to be reassigned
                 setup_pins()
-                print_menu(selected, anim_frame, Menu, header)
+                print_menu(selected, anim_frame, Menu, header, oled)
             except:
                 #exit if no data
                 break
