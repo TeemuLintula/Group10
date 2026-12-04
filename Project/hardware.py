@@ -8,8 +8,50 @@ from ssd1306 import SSD1306_I2C
 micropython.alloc_emergency_exception_buf(200)
 
 #OLED screen configuration
-i2c = I2C(1, scl=Pin(15), sda=Pin(14), freq=400000)
-oled = SSD1306_I2C(128, 64, i2c)
+class Oled:
+    def __init__(self):
+        self._i2c = I2C(1, scl=Pin(15), sda=Pin(14), freq=400000)
+        self._oled = SSD1306_I2C(128, 64, self._i2c)
+        self._buffer = self._oled.buffer
+
+    def _fill(self, color):
+        self._oled.fill(color)
+
+    def _text(self, string, x, y, color=1):
+        self._oled.text(string, x, y, color)
+
+    def _show(self):
+        self._oled.show()
+    def _fill_rect(self, x, y, length, width, color):
+        self._oled.fill_rect(x, y, length, width, color)
+    # ---------- Centering helper ----------
+    def _draw_centered(self, lines):
+        # Draw one or more lines centered horizontally and vertically on the 128x64 OLED.
+        # Each character is 8 px wide and 8 px tall; lines are spaced 10 px apart.
+        disp = self._oled
+        width, height = 128, 64
+        line_height = 10
+        total_height = len(lines) * line_height - 2
+        y = (height - total_height) // 2
+
+        disp.fill(0)
+        for line in lines:
+            text = str(line)  # Convert to string just to be sure
+            x = max((width - len(line) * 8) // 2, 0)
+            disp.text(text, x, y, 1)
+            y += line_height
+        disp.show()
+
+    def _show_text(self, lines):
+        if isinstance(lines, list):
+            self._draw_centered(lines)
+        else:
+            self._draw_centered([lines])
+    def _scroll(self, x, y):
+        self._oled.scroll(x, y)
+
+    def _line(self, x1, y1, x2, y2, color):
+        self._oled.line(x1, y1, x2, y2, color)
 
 #Interrupt for the rotary encoder
 class Encoder:

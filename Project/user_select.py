@@ -1,4 +1,4 @@
-from hardware import Encoder, Button_handler, oled
+from hardware import Encoder, Button_handler
 from machine import Pin, I2C
 from led import Led
 import heart_rate_monitor, hrv_analysis
@@ -8,7 +8,7 @@ import time
 import micropython
 
 micropython.alloc_emergency_exception_buf(200)
-def run():
+def run(parameter ,oled):
     #Every user is added to the menu and add user and return options are added too
     users = user_manager.Users()
     def update_menu():
@@ -52,7 +52,7 @@ def run():
     current_time = time.ticks_ms()
     last_time = time.ticks_ms()
     
-    print_menu(selected, 0, Menu, "select user")
+    print_menu(selected, 0, Menu, "select user", oled)
     
     #Operating the menu using rot encoder and animating the arrow selector
     while True:
@@ -60,7 +60,7 @@ def run():
         if time.ticks_diff(current_time, last_time) >= 500:
             anim_frame = 1 - anim_frame  # frame changes from 0 to 1 or the other way
             last_time = current_time     
-            print_menu(selected, anim_frame, Menu, "select user") # Päivitetään näyttö animoituna
+            print_menu(selected, anim_frame, Menu, "select user", oled) # Päivitetään näyttö animoituna
         #Rotating changes the selection every 3 steps
         if rot.fifo.has_data():
             step = rot.fifo.get()
@@ -72,7 +72,7 @@ def run():
             if selected > len(Menu) -1:
                 selected = 0
                 steps = 0
-            print_menu(selected, anim_frame, Menu, "select user")
+            print_menu(selected, anim_frame, Menu, "select user", oled)
         #Button pressing logic runs the function assigned to the menu section
         if my_button.fifo.has_data():
             my_button.fifo.get()
@@ -83,7 +83,7 @@ def run():
                 break
             
             Menu = update_menu()
-            print_menu(selected, anim_frame, Menu, "select user")
+            print_menu(selected, anim_frame, Menu, "select user", oled)
 
 
 

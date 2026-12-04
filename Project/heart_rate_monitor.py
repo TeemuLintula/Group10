@@ -13,7 +13,7 @@ import PPG_signal as PPG
 
 
 
-def run(HRV_ANALYSIS):
+def run(HRV_ANALYSIS, oled):
     SAMPLE_PERIOD_S = 0.004   # 250 Hz sampling: 1 sample every 4 ms
     DISPLAY_DELAY_S = 5       # calculations run from the start, but the PPG signal is shown only after this
     DISPLAY_DELAY_SAMPLES = round(DISPLAY_DELAY_S / SAMPLE_PERIOD_S)   # 1250 samples at 250 Hz
@@ -86,7 +86,7 @@ def run(HRV_ANALYSIS):
         last_peak_index = index
         last_peak_time = peak_time
     
-    PPG.calibrating()
+    PPG.calibrating(oled)
 
     while True:
         if last_peak_time is not None and last_peak_time > 35 and HRV_ANALYSIS == True:
@@ -124,16 +124,16 @@ def run(HRV_ANALYSIS):
         # The calculations above run from the start; only the display waits for the delay
         if not updatePPG and threshold is not None and sample_index >= DISPLAY_DELAY_SAMPLES:
             if updatePPG == False:
-                hardware.oled.fill(0)
-                hardware.oled.show()
+                oled._fill(0)
+                oled._show()
                 updatePPG = True
             
         
         #Update the PPG signal
         if updatePPG and HRV_ANALYSIS == False:
-            PPG.run(value, previous_value, max_value, min_value, int(heart_rate_avg), HRV_ANALYSIS)
+            PPG.run(value, previous_value, max_value, min_value, int(heart_rate_avg), HRV_ANALYSIS, oled)
         elif updatePPG and HRV_ANALYSIS == True:
-            PPG.run(value, previous_value, max_value, min_value, countdown, HRV_ANALYSIS)
+            PPG.run(value, previous_value, max_value, min_value, countdown, HRV_ANALYSIS, oled)
         
         #Button pressing logic: cancels the measurement at any time
         if my_button.fifo.has_data():
