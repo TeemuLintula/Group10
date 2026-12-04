@@ -1,0 +1,8 @@
+SSID = "KMD652G10"
+PASSWORD = "Markkuhaisee123"
+
+BROKER_IP = "192.168.10.253"
+BROKER_PORT = 21883
+
+OLED_Width = 128
+OLED_Height = 64
