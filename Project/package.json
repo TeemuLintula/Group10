@@ -1,0 +1,32 @@
+{
+  "urls": [
+    ["test.py", "http://localhost:8000/test.py"],
+    ["lib/filefifo.py", "http://localhost:8000/pico-lib/filefifo.py"],	
+    ["lib/fifo.py", "http://localhost:8000/pico-lib/fifo.py"],
+    ["lib/piotimer.py", "http://localhost:8000/pico-lib/piotimer.py"],
+    ["lib/led.py", "http://localhost:8000/pico-lib/led.py"],
+    ["lib/ssd1306.mpy", "http://localhost:8000/pico-lib/ssd1306.mpy"],
+    ["lib/umqtt/simple.mpy", "http://localhost:8000/pico-lib/umqtt/simple.mpy"],
+    ["anim.bin", "http://localhost:8000/anim.bin"],
+    ["calculation.py", "http://localhost:8000/calculation.py"],
+    ["config.py", "http://localhost:8000/config.py"],
+    ["frames.raw", "http://localhost:8000/frames.raw"],
+    ["hardware.py", "http://localhost:8000/hardware.py"],
+    ["heart_rate_monitor.py", "http://localhost:8000/heart_rate_monitor.py"],
+    ["history.py", "http://localhost:8000/history.py"],
+    ["history_manager.py", "http://localhost:8000/history_manager.py"],
+    ["hrv_analysis.py", "http://localhost:8000/hrv_analysis.py"],
+    ["ironman_BW12864.gif", "http://localhost:8000/ironman_BW12864.gif"],
+    ["kubios_analysis.py", "http://localhost:8000/kubios_analysis.py"],
+    ["main.py", "http://localhost:8000/main.py"],
+    ["menu.py", "http://localhost:8000/menu.py"],
+    ["mqtt_connection.py", "http://localhost:8000/mqtt_connection.py"],
+    ["playanimation.py", "http://localhost:8000/playanimation.py"],
+    ["PPG_signal.py", "http://localhost:8000/PPG_signal.py"],
+    ["user_manager.py", "http://localhost:8000/user_manager.py"],
+    ["user_select.py", "http://localhost:8000/user_select.py"]
+  ],
+  "deps": [
+  ],
+  "version": "0.1"
+}
