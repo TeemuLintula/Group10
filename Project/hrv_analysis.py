@@ -3,10 +3,9 @@ import calculation
 from menu import print_hrv_results
 from history_manager import History
 
-min_ppi_count = 10   #minimum amount of detected peaks to properly calcuate anything with PPI
-
 #30 second analysis for Kubios and Basic HRV
 class Analysis:
+
     def __init__(self, oled):
         self._oled = oled
         self._controls = None     #shared button and encoder from main.py, set in run
@@ -31,6 +30,9 @@ class Analysis:
             self._controls.setup_pins()
 
     def run(self, controls):
+
+        min_ppi_count = 10   #minimum amount of detected peaks to properly calcuate anything with PPI
+
         self._controls = controls
         self._controls.setup_pins()
         self._hrv_data = self._get_data()

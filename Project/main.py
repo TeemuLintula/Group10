@@ -9,9 +9,11 @@ import micropython
 from playanimation import play_gif
 from user_manager import Users
 
-micropython.alloc_emergency_exception_buf(200)
 
 class Controls:
+
+    micropython.alloc_emergency_exception_buf(200)
+
     #All controls including rotary encoder rotation and button are saved here
     def __init__(self):
         self._button_pin = 12

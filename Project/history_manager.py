@@ -3,13 +3,11 @@ import time
 import network
 import ntptime
 from user_manager import Users
-from config import SSID, PASSWORD
-
-#Used only for when wifi is not available -> unknown time.
-UNKNOWN_TIMESTAMP = "XXXX-??-?? ??:??:??"
+from config import SSID, PASSWORD, UNKNOWN_TIMESTAMP
 
 
 class History:
+    
     def __init__(self, save_file="history_data.json"):
         self._save_file = save_file
         self.save_data = {}
