@@ -41,8 +41,11 @@ class History:
             return False
 
     def _get_ntp_timestamp(self):
+        timezone_offset = 2
+        #convert to seconds in Helsinki time
+        local_seconds = time.time() + (timezone_offset * 3600)
         #Return the current time as YYYY-MM-DD HH:MM:SS from synced time.
-        t = time.gmtime()
+        t = time.gmtime(local_seconds)
         return "{:04d}-{:02d}-{:02d} {:02d}:{:02d}:{:02d}".format(
             t[0], t[1], t[2], t[3], t[4], t[5]
         )
