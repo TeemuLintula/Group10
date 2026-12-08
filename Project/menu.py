@@ -10,10 +10,11 @@ def _draw_lines(oled, lines, icons, top_y):
     line_height_px = 9
 
     for i, line in enumerate(lines):
+        #Calculates what pixel the next line is
         y = top_y + i * line_height_px
 
         oled._text(line, 0, y, 1)
-
+        #Adds the icon if there is one
         if icons[i] is not None:
             oled._blit(icons[i], 24, y)
 
@@ -24,7 +25,7 @@ def print_menu(selected, anim_frame, menu_items, header, oled):
     rows = []
     icons = []
     for i, item in enumerate(menu_items):
-        arrow = "   "
+        arrow = "   " #There arrow only on the selected others are left empty
         if selected == i:
             arrow = "-> " if anim_frame == 0 else " ->"
         rows.append(f"{arrow} {item.text}")
