@@ -1,9 +1,9 @@
 #Wifi connection
-SSID = "KMD652G10"
-PASSWORD = "Markkuhaisee123"
+SSID = ""
+PASSWORD = ""
 
 #server config
-BROKER_IP = "192.168.10.253"
+BROKER_IP = ""
 BROKER_PORT = 21883
 
 #Device name will be used with connection to kubios
