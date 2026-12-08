@@ -1,30 +1,38 @@
 class Menu_Item:
-    def __init__(self, text, program, parameters=None):
+    def __init__(self, text, program, parameters=None, icon=None):
         self.text = text
         self.program = program
         self.parameters = parameters
+        self.icon = icon
 
 
-def _draw_lines(oled, lines, top_y):
-    # Writes every line under the previous one, starting from top_y. Does not clear or update the screen.
-    line_height_px = 9          # 8 px font + 1 px gap
+def _draw_lines(oled, lines, icons, top_y):
+    line_height_px = 9
+
     for i, line in enumerate(lines):
-        oled._text(line, 0, top_y + i * line_height_px, 1)
+        y = top_y + i * line_height_px
+
+        oled._text(line, 0, y, 1)
+
+        if icons[i] is not None:
+            oled._blit(icons[i], 24, y)
 
 
 def print_menu(selected, anim_frame, menu_items, header, oled):
     # Header on top, one row per item, an animated arrow in front of the selected item
     menu_top_y = 10             # first menu row, below the header
     rows = []
+    icons = []
     for i, item in enumerate(menu_items):
         arrow = "   "
         if selected == i:
             arrow = "-> " if anim_frame == 0 else " ->"
         rows.append(f"{arrow} {item.text}")
-
+        icons.append(item.icon)
+        
     oled._fill(0)
     oled._text(header, 0, 0, 1)
-    _draw_lines(oled, rows, menu_top_y)
+    _draw_lines(oled, rows, icons, menu_top_y)
     oled._show()
 
 

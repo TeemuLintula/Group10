@@ -8,7 +8,8 @@ import time
 import micropython
 from playanimation import play_gif
 from user_manager import Users
-
+import framebuf
+import cloud_icon, heart_icon, history_icon, HRV_icon, user_icon
 
 class Controls:
 
@@ -119,14 +120,26 @@ def run():
              frame_ms = animation_frame_ms, skip = animation_frame_skip)
     hrv_analysis = Analysis(oled)
     kubios_analysis = KubiosAnalysis(oled)
-
+    
+    #Icons
+    cloud = framebuf.FrameBuffer(cloud_icon.cloud_icon_bits, cloud_icon.cloud_icon_width, 
+                            cloud_icon.cloud_icon_height, framebuf.MONO_HMSB)
+    user = framebuf.FrameBuffer(user_icon.user_icon_bits, user_icon.user_icon_width, 
+                            user_icon.user_icon_height, framebuf.MONO_VLSB)
+    heart = framebuf.FrameBuffer(heart_icon.heart_icon_bits, heart_icon.heart_icon_width, 
+                            heart_icon.heart_icon_height, framebuf.MONO_VLSB)
+    book = framebuf.FrameBuffer(history_icon.history_icon_bits, history_icon.history_icon_width, 
+                            history_icon.history_icon_height, framebuf.MONO_VLSB)
+    graph = framebuf.FrameBuffer(HRV_icon.HRV_icon_bits, HRV_icon.HRV_icon_width, 
+                            HRV_icon.HRV_icon_height, framebuf.MONO_VLSB)
+    
     #Every section in menu is created here and the program it starts is assigned
     menu_items = [
-        Menu_Item("Heart rate", heart_rate_monitor, parameters = False),
-        Menu_Item("HRV analysis", hrv_analysis),
-        Menu_Item("Kubios", kubios_analysis),
-        Menu_Item("History", history),
-        Menu_Item("Change user", user_select),
+        Menu_Item("Heart rate", heart_rate_monitor, parameters = False, icon = heart),
+        Menu_Item("HRV analysis", hrv_analysis, icon = graph),
+        Menu_Item("Kubios", kubios_analysis, icon = cloud),
+        Menu_Item("History", history, icon = book),
+        Menu_Item("Change user", user_select , icon = user),
     ]
 
     #Button and rotary encoder setup

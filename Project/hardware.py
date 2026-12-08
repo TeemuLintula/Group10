@@ -13,6 +13,9 @@ class Oled:
         self._i2c = I2C(1, scl=Pin(15), sda=Pin(14), freq=OLED_I2C_FREQ)
         self._oled = SSD1306_I2C(OLED_Width, OLED_Height, self._i2c)
         self._buffer = self._oled.buffer
+    
+    def _blit(self, source, x, y, key=-1):
+        self._oled.blit(source, x, y, key)
 
     def _fill(self, color):
         self._oled.fill(color)
