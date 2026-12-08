@@ -9,7 +9,7 @@ import micropython
 from playanimation import play_gif
 from user_manager import Users
 import framebuf
-import cloud_icon, heart_icon, history_icon, HRV_icon, user_icon
+import icons
 
 class Controls:
 
@@ -122,16 +122,16 @@ def run():
     kubios_analysis = KubiosAnalysis(oled)
     
     #Icons
-    cloud = framebuf.FrameBuffer(cloud_icon.cloud_icon_bits, cloud_icon.cloud_icon_width, 
-                            cloud_icon.cloud_icon_height, framebuf.MONO_HMSB)
-    user = framebuf.FrameBuffer(user_icon.user_icon_bits, user_icon.user_icon_width, 
-                            user_icon.user_icon_height, framebuf.MONO_VLSB)
-    heart = framebuf.FrameBuffer(heart_icon.heart_icon_bits, heart_icon.heart_icon_width, 
-                            heart_icon.heart_icon_height, framebuf.MONO_VLSB)
-    book = framebuf.FrameBuffer(history_icon.history_icon_bits, history_icon.history_icon_width, 
-                            history_icon.history_icon_height, framebuf.MONO_VLSB)
-    graph = framebuf.FrameBuffer(HRV_icon.HRV_icon_bits, HRV_icon.HRV_icon_width, 
-                            HRV_icon.HRV_icon_height, framebuf.MONO_VLSB)
+    cloud = framebuf.FrameBuffer(icons.cloud_icon_bits, icons.cloud_icon_width, 
+                            icons.cloud_icon_height, framebuf.MONO_HMSB)
+    user = framebuf.FrameBuffer(icons.user_icon_bits, icons.user_icon_width, 
+                            icons.user_icon_height, framebuf.MONO_VLSB)
+    heart = framebuf.FrameBuffer(icons.heart_icon_bits, icons.heart_icon_width, 
+                            icons.heart_icon_height, framebuf.MONO_VLSB)
+    book = framebuf.FrameBuffer(icons.history_icon_bits, icons.history_icon_width, 
+                            icons.history_icon_height, framebuf.MONO_VLSB)
+    graph = framebuf.FrameBuffer(icons.HRV_icon_bits, icons.HRV_icon_width, 
+                            icons.HRV_icon_height, framebuf.MONO_VLSB)
     
     #Every section in menu is created here and the program it starts is assigned
     menu_items = [
