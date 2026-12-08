@@ -16,6 +16,7 @@
     ["history.py", "http://localhost:8000/history.py"],
     ["history_manager.py", "http://localhost:8000/history_manager.py"],
     ["hrv_analysis.py", "http://localhost:8000/hrv_analysis.py"],
+    ["icons.py", "http://localhost:8000/icons.py"],
     ["ironman_BW12864.gif", "http://localhost:8000/ironman_BW12864.gif"],
     ["kubios_analysis.py", "http://localhost:8000/kubios_analysis.py"],
     ["main.py", "http://localhost:8000/main.py"],
